@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label=title %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ title }}</h1>
+  <a href="{{ add_url }}" class="btn btn-agri"><i class="bi bi-plus-lg"></i> Add</a>
+</div>
+{% if rows %}
+<div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-success" href="{{ row.edit }}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{{ row.delete }}">Delete</a>
+      </td></tr>
+  {% endfor %}
+  </tbody></table></div>
+{% else %}
+<div class="text-center py-5 text-muted"><i class="bi bi-inbox fs-1"></i><p>Nothing recorded yet.</p>
+  <a href="{{ add_url }}" class="btn btn-agri">Add the first record</a></div>
+{% endif %}
+{% endblock %}

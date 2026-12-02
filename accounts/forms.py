@@ -43,8 +43,14 @@ class BaseRegistrationForm(UserCreationForm):
         return user
 
     def create_profiles(self, user):
-        pass
+        from farms.models import Farm
 
+        d = self.cleaned_data
+        profile = FarmerProfile.objects.create(
+            user=user, county=d["county"], sub_county=d["sub_county"], farm_name=d["farm_name"])
+        FarmerActivity.objects.bulk_create(
+            [FarmerActivity(farmer=profile, activity=a) for a in d["activities"]])
+        Farm.objects.create(owner=profile, name=d["farm_name"], county=d["county"], sub_county=d["sub_county"])
 
 class FarmerRegistrationForm(BaseRegistrationForm):
     role = CustomUser.Role.FARMER

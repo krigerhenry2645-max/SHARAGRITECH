@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label=title %}
+<h1 class="h3 mb-3"><i class="bi {{ icon }} text-success"></i> {{ title }}</h1>
+<div class="row g-3">
+  {% for c in cards %}
+  <div class="col-md-6 col-xl-3"><div class="card module-card h-100">
+    <div class="card-body"><div class="small text-muted">{{ c.label }}</div><div class="display-6 fw-bold text-agri">{{ c.count }}</div></div>
+    <div class="card-footer bg-white border-0 pb-3">
+      <a class="btn btn-sm btn-agri" href="{{ c.add }}">Add</a>
+      <a class="btn btn-sm btn-outline-success" href="{{ c.list }}">View all</a>
+    </div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

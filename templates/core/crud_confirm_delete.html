@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Delete | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with parent_label=title parent_url=back_url current_label="Delete" %}
+<div class="card col-lg-6"><div class="card-body">
+  <h1 class="h4">Delete this record?</h1><p class="text-muted">{{ object }}</p>
+  <p class="text-danger small">Related records may also be deleted. This cannot be undone.</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-danger" type="submit">Yes, delete</button>
+    <a class="btn btn-outline-secondary" href="{{ back_url }}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}
