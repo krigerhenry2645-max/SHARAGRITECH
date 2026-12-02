@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Register as {{ label }} | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7 col-xl-6"><div class="card"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Register as {{ label }}</h1>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-agri" type="submit">Create account</button>
+    <a class="btn btn-link" href="{% url 'accounts:register_choose' %}">Back</a>
+  </form>
+</div></div></div></div>
+{% endblock %}

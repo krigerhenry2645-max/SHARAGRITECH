@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Register | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <h1 class="h3 mb-1">Create your account</h1>
+  <p class="text-muted">Farmers can also buy, so there is no need for a second account.</p>
+  <div class="row g-3">
+    {% for key, label, text in options %}
+    <div class="col-md-6 col-xl-4"><div class="card h-100 module-card">
+      <div class="card-body"><h2 class="h5">{{ label }}</h2><p class="text-muted small">{{ text }}</p></div>
+      <div class="card-footer bg-white border-0 pb-3"><a class="btn btn-agri" href="{% url 'accounts:register' key %}">Register as {{ label }}</a></div>
+    </div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

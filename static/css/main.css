@@ -1,0 +1,13 @@
+:root { --agri-dark:#14532d; --agri-green:#198754; --agri-light:#e8f5e9; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background:#fff; color:#1f2d24; }
+.bg-agri-dark { background-color:var(--agri-dark)!important; }
+.bg-agri-light { background-color:var(--agri-light)!important; }
+.text-agri { color:var(--agri-dark)!important; }
+.btn-agri { background:var(--agri-green); color:#fff; border:0; }
+.btn-agri:hover { background:var(--agri-dark); color:#fff; }
+.card { border:1px solid #e1ece4; box-shadow:0 1px 4px rgba(20,83,45,.08); }
+.hero { background:linear-gradient(135deg,#14532d 0%,#1e7a45 60%,#8ab54a 100%); color:#fff; border-radius:1rem; }
+.checkbox-list ul { list-style:none; padding:0; margin:0; }
+.checkbox-list li label { margin-left:.4rem; }
+.module-card { transition:transform .12s ease; }
+.module-card:hover { transform:translateY(-2px); }

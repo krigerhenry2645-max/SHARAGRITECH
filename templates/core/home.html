@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}SHARAGRITECH | Farm, sell and get paid{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <section class="hero p-4 p-md-5 mb-4">
+    <h1 class="display-5 fw-bold">Run every enterprise on your farm from one place.</h1>
+    <p class="lead mb-4">Crops, livestock, poultry, fish and bees: record production, sell across Kenya and get paid through M-Pesa.</p>
+    {% if user.is_authenticated %}
+      <a class="btn btn-warning btn-lg" href="{% url 'core:dashboard' %}">Go to my dashboard</a>
+    {% else %}
+      <a class="btn btn-warning btn-lg me-2" href="{% url 'accounts:register' 'farmer' %}">Register as a farmer</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Log in</a>
+    {% endif %}
+  </section>
+  <div class="row g-3 text-center">
+    <div class="col-6 col-md"><div class="card p-3"><i class="bi bi-flower1 fs-1 text-success"></i><div class="fw-semibold">Crops</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><i class="bi bi-piggy-bank fs-1 text-success"></i><div class="fw-semibold">Livestock</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><i class="bi bi-egg-fried fs-1 text-success"></i><div class="fw-semibold">Poultry</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><i class="bi bi-water fs-1 text-success"></i><div class="fw-semibold">Fish</div></div></div>
+    <div class="col-6 col-md"><div class="card p-3"><i class="bi bi-hexagon fs-1 text-success"></i><div class="fw-semibold">Bees</div></div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <h1 class="h3">Hello, {{ user.first_name|default:user.username }}</h1>
+  <p class="text-muted">You are signed in as <strong>{{ user.get_role_display }}</strong>.</p>
+  {% if user.role == 'FARMER' %}
+    <h2 class="h5">My farming modules</h2>
+    <div class="row g-3">
+      {% for m in modules %}
+      <div class="col-6 col-md-4 col-xl-3"><div class="card module-card h-100 text-center p-3">
+        <i class="bi {{ m.icon }} fs-1 text-success"></i><div class="fw-semibold">{{ m.name }}</div>
+        <div class="small text-muted">Coming soon</div></div></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
