@@ -9,6 +9,10 @@ urlpatterns = [
     path("", include("core.urls")),
     path("farms/", include("farms.urls")),
     path("crops/", include("crops.urls")),
+    path("livestock/", include("livestock.urls")),
+    path("poultry/", include("poultry.urls")),
+    path("aquaculture/", include("aquaculture.urls")),
+    path("beekeeping/", include("beekeeping.urls")),
 ]
 
 if settings.DEBUG:

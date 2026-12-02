@@ -26,6 +26,10 @@ INSTALLED_APPS = [
     'core',
     'farms',
     'crops',
+    'livestock',
+    'poultry',
+    'aquaculture',
+    'beekeeping',
 
 ]
 
