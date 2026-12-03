@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Payments | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+{% include "includes/breadcrumbs.html" with current_label="Payments" %}
+<div class="d-flex justify-content-between">
+  <h1 class="h3">Payment monitor</h1>
+  <form method="post" action="{% url 'payments:reconcile' %}">{% csrf_token %}
+    <button class="btn btn-outline-success btn-sm">Reconcile pending (STK Query)</button></form>
+</div>
+{% if simulate %}<div class="alert alert-warning small">Simulation mode is ON.</div>{% endif %}
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>#</th><th>When</th><th>User</th><th>Purpose</th><th>Amount</th><th>Status</th><th>Note</th></tr></thead><tbody>
+  {% for p in payments %}<tr><td>{{ p.pk }}</td><td>{{ p.created_at|date:"d M H:i" }}</td><td>{{ p.user.username }}</td>
+    <td>{{ p.get_purpose_display }}{% if p.order_id %} #{{ p.order_id }}{% endif %}</td><td>KES {{ p.amount|floatformat:0 }}</td>
+    <td><span class="badge bg-{% if p.status == 'SUCCESS' %}success{% elif p.status == 'REVIEW' %}danger{% elif p.status == 'PENDING' or p.status == 'INITIATED' %}warning text-dark{% else %}secondary{% endif %}">{{ p.get_status_display }}</span>
+      {% if p.simulated %}<span class="badge bg-light text-dark">sim</span>{% endif %}</td><td class="small">{{ p.result_desc }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted">No payments yet.</td></tr>{% endfor %}
+</tbody></table></div>
+
+<h2 class="h5 mt-4">Payouts (B2C)</h2>
+<div class="table-responsive"><table class="table table-sm">
+  <thead><tr><th>Withdrawal</th><th>Farmer</th><th>Amount</th><th>Status</th><th>Receipt</th><th></th></tr></thead><tbody>
+  {% for o in payouts %}<tr><td>#{{ o.withdrawal_id }}</td><td>{{ o.withdrawal.wallet.user.username }}</td><td>KES {{ o.amount|floatformat:0 }}</td>
+    <td>{{ o.get_status_display }}</td><td>{{ o.receipt_number }}</td>
+    <td>{% if o.simulated and simulate and o.status == 'PROCESSING' %}
+      <form class="d-inline" method="post" action="{% url 'payments:simulate_payout' o.pk 'success' %}">{% csrf_token %}<button class="btn btn-sm btn-success">Simulate success</button></form>
+      <form class="d-inline" method="post" action="{% url 'payments:simulate_payout' o.pk 'fail' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Simulate failure</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted">No payouts yet.</td></tr>{% endfor %}
+</tbody></table></div>
+</div>
+{% endblock %}

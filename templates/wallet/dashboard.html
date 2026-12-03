@@ -5,9 +5,10 @@
 {% include "includes/breadcrumbs.html" with current_label="Wallet" %}
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">My wallet</h1>
-  <div>{% if user.role == 'FARMER' %}<a class="btn btn-agri btn-sm" href="{% url 'wallet:withdraw' %}">Withdraw</a>{% endif %}
-    {% if dev_tools %}<form class="d-inline" method="post" action="{% url 'wallet:dev_test_credit' %}">{% csrf_token %}
-      <button class="btn btn-warning btn-sm">TEST ONLY: add KES 1,000 credit</button></form>{% endif %}</div>
+  <div>
+    <a class="btn btn-agri btn-sm" href="{% url 'wallet:deposit' %}">Deposit</a>
+    {% if user.role == 'FARMER' %}<a class="btn btn-outline-success btn-sm" href="{% url 'wallet:withdraw' %}">Withdraw</a>{% endif %}
+  </div>
 </div>
 <div class="alert alert-light border small">Wallet balances are platform credits recorded in the ledger. Only <em>available</em> earnings can be withdrawn. Your pay-bill account reference: <strong>{{ account }}</strong>.</div>
 

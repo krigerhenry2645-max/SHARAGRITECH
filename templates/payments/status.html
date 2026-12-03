@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Payment status | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<h1 class="h3">M-Pesa payment</h1>
+<div class="card col-lg-6"><div class="card-body text-center py-4">
+  <div class="text-muted">KES {{ payment.amount|floatformat:0 }} to SHARAGRITECH</div>
+  <div id="spin" class="my-3"><div class="spinner-border text-success"></div></div>
+  <h2 class="h5" id="label">{{ payment.get_status_display }}</h2>
+  <p class="text-muted" id="desc">Check your phone ({{ payment.phone }}) and enter your M-Pesa PIN.</p>
+  <a id="next" class="btn btn-agri d-none" href="#">Continue</a>
+  {% if payment.simulated and simulate %}
+  <hr>
+  <div class="alert alert-warning small text-start"><strong>SIMULATION MODE.</strong> No real money moves. Use these buttons to act as Safaricom.</div>
+  <form method="post" class="d-inline" action="{% url 'payments:simulate_stk' payment.pk 'success' %}">{% csrf_token %}<button class="btn btn-sm btn-success">Simulate success</button></form>
+  <form method="post" class="d-inline" action="{% url 'payments:simulate_stk' payment.pk 'fail' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Simulate failure</button></form>
+  <form method="post" class="d-inline" action="{% url 'payments:simulate_stk' payment.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Simulate cancel</button></form>
+  {% endif %}
+</div></div></div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const url = "{% url 'payments:status_json' payment.pk %}";
+async function poll() {
+  try {
+    const d = await (await fetch(url)).json();
+    document.getElementById('label').textContent = d.label;
+    if (d.status !== 'PENDING' && d.status !== 'INITIATED') {
+      document.getElementById('spin').classList.add('d-none');
+      document.getElementById('desc').textContent = d.status === 'SUCCESS' ? 'Payment received. Thank you!' : (d.desc || 'The payment did not complete.');
+      const next = document.getElementById('next');
+      if (d.next) { next.href = d.next; next.classList.remove('d-none'); }
+      return;
+    }
+  } catch (e) {}
+  setTimeout(poll, 3000);
+}
+poll();
+</script>
+{% endblock %}

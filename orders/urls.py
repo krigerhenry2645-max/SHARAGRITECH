@@ -13,9 +13,8 @@ urlpatterns = [
     path("", views.order_list, name="order_list"),
     path("<int:pk>/", views.order_detail, name="order_detail"),
     path("<int:pk>/cancel/", views.cancel_order, name="cancel"),
-    path("<int:pk>/dev-mark-paid/", views.dev_mark_paid, name="dev_mark_paid"),
+    path("<int:pk>/pay-wallet/", views.pay_wallet, name="pay_wallet"),
     path("delivery/<int:pk>/confirm/", views.confirm_delivery, name="confirm_delivery"),
     path("sales/", views.sales_list, name="sales_list"),
     path("sales/<int:pk>/", views.sales_detail, name="sales_detail"),
-    path("<int:pk>/pay-wallet/", views.pay_wallet, name="pay_wallet"),
 ]

@@ -40,6 +40,7 @@
   {% if user.role == 'ADMIN' %}
     <h2 class="h5">Administration</h2>
     <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-success" href="{% url 'payments:monitor' %}"><i class="bi bi-credit-card"></i> Payments</a>
       <a class="btn btn-outline-success" href="{% url 'wallet:admin_withdrawals' %}"><i class="bi bi-cash-coin"></i> Withdrawals</a>
       <a class="btn btn-outline-success" href="{% url 'wallet:admin_transactions' %}"><i class="bi bi-journal-text"></i> Ledger</a>
       <a class="btn btn-outline-success" href="/admin/"><i class="bi bi-gear"></i> Django admin</a>

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Pay for order #{{ order.pk }} | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<h1 class="h3">Pay for order #{{ order.pk }}</h1>
+<div class="row g-3"><div class="col-lg-5"><div class="card"><div class="card-body">
+  <div class="text-muted small">Amount due</div>
+  <div class="display-6 fw-bold text-agri">KES {{ order.total|floatformat:0 }}</div>
+  <p class="small text-muted mb-3">M-Pesa number: {{ order.phone }}</p>
+  <form method="post">{% csrf_token %}
+    <button class="btn btn-agri w-100 mb-2"><i class="bi bi-phone"></i> Pay with M-Pesa (STK Push)</button></form>
+  {% if deposit >= order.total %}
+  <form method="post" action="{% url 'orders:pay_wallet' order.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-success w-100">Pay from wallet credit (KES {{ deposit|floatformat:0 }})</button></form>
+  {% else %}
+  <p class="small text-muted mb-0">Wallet credit: KES {{ deposit|floatformat:0 }}. <a href="{% url 'wallet:deposit' %}">Deposit more</a>.</p>
+  {% endif %}
+</div></div></div></div></div>
+{% endblock %}

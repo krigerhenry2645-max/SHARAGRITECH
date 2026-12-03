@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'marketplace',
     'orders',
     'wallet',
+    'payments',
 
 ]
 
@@ -120,3 +121,18 @@ LOGIN_REDIRECT_URL = 'core:dashboard'
 LOGOUT_REDIRECT_URL = 'core:home'
 
 MIN_WITHDRAWAL = 50
+
+# --- M-Pesa Daraja ---
+MPESA_ENV = config('MPESA_ENV', default='sandbox')   # sandbox or production
+# Simulation lets you test the whole payment flow without Safaricom or a public URL.
+# It is forced OFF when DEBUG is False, so it can never run in production.
+MPESA_SIMULATE = config('MPESA_SIMULATE', default=True, cast=bool) and DEBUG
+MPESA_CONSUMER_KEY = config('MPESA_CONSUMER_KEY', default='')
+MPESA_CONSUMER_SECRET = config('MPESA_CONSUMER_SECRET', default='')
+MPESA_SHORTCODE = config('MPESA_SHORTCODE', default='174379')
+MPESA_PASSKEY = config('MPESA_PASSKEY', default='')
+MPESA_CALLBACK_BASE_URL = config('MPESA_CALLBACK_BASE_URL', default='http://localhost:8000').rstrip('/')
+MPESA_CALLBACK_SECRET = config('MPESA_CALLBACK_SECRET', default='change-this-callback-secret')
+MPESA_B2C_SHORTCODE = config('MPESA_B2C_SHORTCODE', default='600978')
+MPESA_INITIATOR_NAME = config('MPESA_INITIATOR_NAME', default='testapi')
+MPESA_SECURITY_CREDENTIAL = config('MPESA_SECURITY_CREDENTIAL', default='')

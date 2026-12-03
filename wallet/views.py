@@ -1,16 +1,14 @@
-import uuid
-
-from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from core.permissions import role_required
+from payments import services as pay
+from payments.daraja import DarajaError
 
 from . import services as ledger
-from .forms import DateRangeForm, WithdrawForm
+from .forms import DateRangeForm, DepositForm, WithdrawForm
 from .models import FarmExpense, FarmIncome, WalletEntry, WalletTransaction, WithdrawalRequest
 
 WALLET_ROLES = ("FARMER", "BUYER", "PROVIDER", "COOP_ADMIN")
@@ -41,20 +39,22 @@ def dashboard(request):
     return render(request, "wallet/dashboard.html", {
         "bal": ledger.balances(wallet), "entries": entries[:100], "form": form, "account": wallet.account_number,
         "total_income": total_income, "total_expense": total_expense, "net": total_income - total_expense,
-        "withdrawals": wallet.withdrawals.all()[:10], "dev_tools": settings.DEBUG})
+        "withdrawals": wallet.withdrawals.all()[:10]})
 
 
 @role_required(*WALLET_ROLES)
-@require_POST
-def dev_test_credit(request):
-    """TEMPORARY: adds KES 1,000 of TEST credit so you can try wallet payments. Deleted in Step 12."""
-    if not settings.DEBUG:
-        raise PermissionDenied
-    wallet = request.user.wallet
-    ledger.post(f"DEVCREDIT-{uuid.uuid4().hex[:10]}", "DEPOSIT", "TEST ONLY credit (not real money)",
-                [(None, ledger.A.MPESA, "DR", 1000), (wallet, ledger.A.DEPOSIT, "CR", 1000)])
-    messages.warning(request, "TEST ONLY: KES 1,000 test credit added.")
-    return redirect("wallet:dashboard")
+def deposit(request):
+    form = DepositForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            payment = pay.initiate_stk(request.user, form.cleaned_data["amount"], form.cleaned_data["phone"], "DEPOSIT")
+        except DarajaError as exc:
+            messages.error(request, f"Could not start M-Pesa payment: {exc}")
+        else:
+            return redirect("payments:status", pk=payment.pk)
+    return render(request, "wallet/money_form.html", {
+        "form": form, "title": "Deposit via M-Pesa", "button": "Send STK Push",
+        "note": "You will receive an M-Pesa prompt on your phone. Deposited credit can pay for orders; it cannot be withdrawn."})
 
 
 @role_required("FARMER")
@@ -79,6 +79,21 @@ def withdraw(request):
 def admin_withdrawals(request):
     return render(request, "wallet/admin_withdrawals.html", {
         "withdrawals": WithdrawalRequest.objects.select_related("wallet__user")[:100]})
+
+
+@role_required("ADMIN")
+@require_POST
+def withdrawal_approve(request, pk):
+    withdrawal = get_object_or_404(WithdrawalRequest, pk=pk)
+    if withdrawal.status != WithdrawalRequest.Status.REQUESTED:
+        messages.warning(request, "This withdrawal has already been handled.")
+    else:
+        try:
+            pay.initiate_b2c(withdrawal, request.user)
+            messages.success(request, f"Withdrawal #{withdrawal.pk} sent for payout.")
+        except (DarajaError, ledger.LedgerError) as exc:
+            messages.error(request, f"Payout could not be started: {exc}")
+    return redirect("wallet:admin_withdrawals")
 
 
 @role_required("ADMIN")

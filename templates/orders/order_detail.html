@@ -8,18 +8,13 @@
 <p class="text-muted">{{ order.get_status_display }} &middot; KES {{ order.total|floatformat:0 }} &middot; deliver to {{ order.delivery_address }}, {{ order.county }}</p>
 
 {% if order.status == 'PENDING_PAYMENT' %}
-<div class="alert alert-info">Payment by M-Pesa is built in Step 12. Your wallet credit: <strong>KES {{ deposit|floatformat:0 }}</strong>.</div>
 <div class="mb-3 d-flex flex-wrap gap-2">
-  {% if deposit >= order.total %}
-  <form method="post" action="{% url 'orders:pay_wallet' order.pk %}">{% csrf_token %}
-    <button class="btn btn-agri">Pay from wallet credit</button></form>
-  {% endif %}
-  {% if dev_tools %}<form method="post" action="{% url 'orders:dev_mark_paid' order.pk %}">{% csrf_token %}
-    <button class="btn btn-warning">TEST ONLY: simulate payment</button></form>{% endif %}
+  <a class="btn btn-agri" href="{% url 'payments:order_pay' order.pk %}"><i class="bi bi-phone"></i> Pay now</a>
   <form method="post" action="{% url 'orders:cancel' order.pk %}" onsubmit="return confirm('Cancel this order?')">{% csrf_token %}
     <button class="btn btn-outline-danger">Cancel order</button></form>
 </div>
 {% endif %}
+
 {% for so in seller_orders %}
 <div class="card mb-3">
   <div class="card-header bg-white d-flex justify-content-between">

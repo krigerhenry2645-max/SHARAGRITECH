@@ -60,7 +60,7 @@ def create_order(user, phone, delivery_address, county):
 
 
 @transaction.atomic
-def cancel_unpaid_order(order):
+def cancel_unpaid_order(order, reason="Cancelled"):
     """Cancel an unpaid order and put its stock back on the shelf."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     if order.status != Order.Status.PENDING_PAYMENT:
@@ -75,6 +75,7 @@ def cancel_unpaid_order(order):
     order.status = Order.Status.CANCELLED
     order.save()
     order.seller_orders.update(status=SellerOrder.Status.CANCELLED)
+    order.payments.filter(status__in=["INITIATED", "PENDING"]).update(status="CANCELLED", result_desc=reason)
     return True
 
 

@@ -1,7 +1,4 @@
-from wallet.services import balances
-from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -94,8 +91,7 @@ def checkout(request):
         except services.OrderError as exc:
             messages.error(request, str(exc))
         else:
-            messages.success(request, f"Order #{order.pk} created.")
-            return redirect("orders:order_detail", pk=order.pk)
+            return redirect("payments:order_pay", pk=order.pk)  # straight to the payment page
     return render(request, "orders/checkout.html", {
         "form": form, "items": cart.items.select_related("product"), "total": cart.total})
 
@@ -109,20 +105,8 @@ def order_list(request):
 def order_detail(request, pk):
     order = get_object_or_404(Order, pk=pk, buyer=request.user)
     sellers = order.seller_orders.select_related("seller", "delivery").prefetch_related("items")
-    return render(request, "orders/order_detail.html", {
-        "order": order, "seller_orders": sellers, "dev_tools": settings.DEBUG,
-        "deposit": balances(request.user.wallet)["deposit"]})
+    return render(request, "orders/order_detail.html", {"order": order, "seller_orders": sellers})
 
-@role_required(*BUYING_ROLES)
-@require_POST
-def pay_wallet(request, pk):
-    order = get_object_or_404(Order, pk=pk, buyer=request.user)
-    try:
-        services.pay_with_wallet(order, request.user)
-        messages.success(request, "Paid from your wallet credit.")
-    except services.OrderError as exc:
-        messages.error(request, str(exc))
-    return redirect("orders:order_detail", pk=order.pk)
 
 @role_required(*BUYING_ROLES)
 @require_POST
@@ -137,6 +121,18 @@ def cancel_order(request, pk):
 
 @role_required(*BUYING_ROLES)
 @require_POST
+def pay_wallet(request, pk):
+    order = get_object_or_404(Order, pk=pk, buyer=request.user)
+    try:
+        services.pay_with_wallet(order, request.user)
+        messages.success(request, "Paid from your wallet credit.")
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+    return redirect("orders:order_detail", pk=order.pk)
+
+
+@role_required(*BUYING_ROLES)
+@require_POST
 def confirm_delivery(request, pk):
     so = get_object_or_404(SellerOrder, pk=pk, order__buyer=request.user)
     try:
@@ -146,17 +142,6 @@ def confirm_delivery(request, pk):
         messages.error(request, str(exc))
     return redirect("orders:order_detail", pk=so.order_id)
 
-
-@role_required(*BUYING_ROLES)
-@require_POST
-def dev_mark_paid(request, pk):
-    """TEMPORARY: simulates an external payment so you can test the wallet. Deleted in Step 12."""
-    if not settings.DEBUG:
-        raise PermissionDenied
-    order = get_object_or_404(Order, pk=pk, buyer=request.user)
-    if services.settle_order(order, f"DEVPAY-{order.pk}", f"TEST ONLY payment for order #{order.pk}"):
-        messages.warning(request, "TEST ONLY: payment simulated.")
-    return redirect("orders:order_detail", pk=order.pk)
 
 # ---------------- seller side ----------------
 

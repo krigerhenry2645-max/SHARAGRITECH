@@ -16,6 +16,7 @@ urlpatterns = [
     path("marketplace/", include("marketplace.urls")),
     path("orders/", include("orders.urls")),
     path("wallet/", include("wallet.urls")),
+    path("payments/", include("payments.urls")),
 ]
 
 if settings.DEBUG:
