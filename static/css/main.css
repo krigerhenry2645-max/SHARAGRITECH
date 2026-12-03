@@ -11,3 +11,5 @@ body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; ba
 .checkbox-list li label { margin-left:.4rem; }
 .module-card { transition:transform .12s ease; }
 .module-card:hover { transform:translateY(-2px); }
+.product-img { height:170px; object-fit:cover; width:100%; background:var(--agri-light); }
+.img-placeholder { height:170px; display:flex; align-items:center; justify-content:center; background:var(--agri-light); color:var(--agri-green); font-size:2.5rem; }

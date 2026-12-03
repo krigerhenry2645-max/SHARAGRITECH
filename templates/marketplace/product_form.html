@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with parent_label="My products" parent_url="/marketplace/my-products/" current_label=title %}
+<div class="card col-lg-7"><div class="card-body">
+  <h1 class="h4 mb-3">{{ title }}</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    {% if product and product.images.all %}
+    <div class="mb-3 d-flex flex-wrap gap-2">
+      {% for i in product.images.all %}<div class="text-center"><img src="{{ i.image.url }}" height="70" class="rounded">
+        <button class="btn btn-sm btn-link text-danger d-block" formaction="{% url 'marketplace:image_delete' i.pk %}" formnovalidate>Remove</button></div>{% endfor %}
+    </div>{% endif %}
+    <button class="btn btn-agri">Save product</button>
+    <a class="btn btn-outline-secondary" href="{% url 'marketplace:my_products' %}">Cancel</a>
+  </form>
+</div></div>
+{% endblock %}

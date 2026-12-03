@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}My products | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label="My products" %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">My products</h1>
+  <a class="btn btn-agri" href="{% url 'marketplace:product_create' %}"><i class="bi bi-plus-lg"></i> New product</a></div>
+{% if products %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for p in products %}<tr>
+    <td><a href="{% url 'marketplace:product_detail' p.pk %}">{{ p.name }}</a></td><td>{{ p.category }}</td>
+    <td>KES {{ p.price|floatformat:0 }}/{{ p.unit }}</td><td>{{ p.quantity|floatformat:"-2" }}</td><td>{{ p.get_status_display }}</td>
+    <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-success" href="{% url 'marketplace:product_edit' p.pk %}">Edit</a>
+      <form class="d-inline" method="post" action="{% url 'marketplace:product_remove' p.pk %}" onsubmit="return confirm('Remove this listing?')">{% csrf_token %}
+        <button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="text-center py-5 text-muted"><i class="bi bi-shop fs-1"></i><p>You have not listed anything yet.</p>
+  <a class="btn btn-agri" href="{% url 'marketplace:product_create' %}">List your first product</a></div>
+{% endif %}
+{% endblock %}

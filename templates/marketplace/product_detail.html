@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<nav aria-label="breadcrumb"><ol class="breadcrumb small">
+  <li class="breadcrumb-item"><a href="{% url 'marketplace:product_list' %}">Marketplace</a></li>
+  <li class="breadcrumb-item active">{{ product.name }}</li></ol></nav>
+<div class="row g-4">
+  <div class="col-md-6">
+    {% if product.images.all %}
+    <div id="pimg" class="carousel slide"><div class="carousel-inner">
+      {% for i in product.images.all %}<div class="carousel-item {% if forloop.first %}active{% endif %}">
+        <img class="d-block w-100 rounded" style="max-height:380px;object-fit:cover" src="{{ i.image.url }}" alt="{{ product.name }}"></div>{% endfor %}
+    </div>
+    {% if product.images.count > 1 %}
+      <button class="carousel-control-prev" type="button" data-bs-target="#pimg" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+      <button class="carousel-control-next" type="button" data-bs-target="#pimg" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+    {% endif %}</div>
+    {% else %}<div class="img-placeholder rounded" style="height:300px"><i class="bi bi-basket"></i></div>{% endif %}
+  </div>
+  <div class="col-md-6">
+    <span class="badge bg-light text-success border">{{ product.category.name }}</span>
+    <span class="badge bg-secondary">{{ product.get_product_type_display }}</span>
+    <h1 class="h3 mt-2">{{ product.name }}</h1>
+    {% if avg_rating %}<div class="text-warning">{{ avg_rating|floatformat:1 }} / 5 <i class="bi bi-star-fill"></i></div>{% endif %}
+    <div class="fs-3 fw-bold text-agri">KES {{ product.price|floatformat:0 }} <small class="fs-6 text-muted">per {{ product.unit }}</small></div>
+    <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ product.county }} &middot; Seller: {{ product.seller.get_full_name|default:product.seller.username }}</p>
+    <p class="mb-3">{% if product.in_stock %}<span class="text-success">{{ product.quantity|floatformat:"-2" }} {{ product.unit }} available</span>{% else %}<span class="text-danger">Not available</span>{% endif %}</p>
+    <p>{{ product.description|linebreaksbr }}</p>
+    {% if product.seller_id == user.id %}
+      <a class="btn btn-outline-success" href="{% url 'marketplace:product_edit' product.pk %}">Edit your listing</a>
+    {% elif product.in_stock %}
+      <button class="btn btn-agri" disabled><i class="bi bi-cart-plus"></i> Add to cart (coming in the next step)</button>
+    {% endif %}
+  </div>
+</div>
+<hr class="my-4"><h2 class="h5">Reviews</h2>
+{% for r in reviews %}<div class="border-bottom py-2"><span class="text-warning">{{ r.rating }} <i class="bi bi-star-fill"></i></span>
+  <strong>{{ r.user.username }}</strong> <small class="text-muted">{{ r.created_at|date:"d M Y" }}</small><div>{{ r.comment }}</div></div>
+{% empty %}<p class="text-muted">No reviews yet. Buyers can review after receiving an order.</p>{% endfor %}
+</div>
+{% endblock %}

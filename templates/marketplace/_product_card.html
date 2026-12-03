@@ -1,0 +1,11 @@
+<div class="col-6 col-md-4 col-xl-3"><div class="card h-100 module-card">
+  <a href="{% url 'marketplace:product_detail' product.pk %}">
+    {% if product.main_image %}<img class="product-img" src="{{ product.main_image.url }}" alt="{{ product.name }}">
+    {% else %}<div class="img-placeholder"><i class="bi bi-basket"></i></div>{% endif %}
+  </a>
+  <div class="card-body">
+    <span class="badge bg-light text-success border">{{ product.category.name }}</span>
+    <h3 class="h6 mt-2 mb-1"><a class="text-dark text-decoration-none" href="{% url 'marketplace:product_detail' product.pk %}">{{ product.name }}</a></h3>
+    <div class="fw-bold text-agri">KES {{ product.price|floatformat:0 }} <small class="text-muted fw-normal">/ {{ product.unit }}</small></div>
+    <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ product.county }}</div>
+  </div></div></div>

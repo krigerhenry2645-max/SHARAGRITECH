@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Marketplace | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Marketplace</h1>
+  {% if user.role == 'FARMER' %}<a class="btn btn-agri" href="{% url 'marketplace:product_create' %}"><i class="bi bi-plus-lg"></i> Sell a product</a>{% endif %}
+</div>
+<form class="row g-2 mb-4" method="get">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ q }}" placeholder="Search products&hellip;"></div>
+  <div class="col-md-3"><select class="form-select" name="category"><option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.pk }}" {% if cat == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="county"><option value="">All counties</option>
+    {% for v, l in counties %}<option value="{{ v }}" {% if v == county %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="type"><option value="">Produce &amp; inputs</option>
+    <option value="PRODUCE" {% if ptype == 'PRODUCE' %}selected{% endif %}>Produce</option>
+    <option value="INPUT" {% if ptype == 'INPUT' %}selected{% endif %}>Farm inputs</option></select></div>
+  <div class="col-md-1"><button class="btn btn-agri w-100">Go</button></div>
+</form>
+<div class="row g-3">
+  {% for product in page_obj %}{% include "marketplace/_product_card.html" %}
+  {% empty %}<div class="text-center py-5 text-muted"><i class="bi bi-search fs-1"></i><p>No products match your search.</p></div>{% endfor %}
+</div>
+<div class="mt-4">{% include "includes/pagination.html" %}</div>
+</div>
+{% endblock %}

@@ -20,3 +20,10 @@ COUNTY_COORDS = {
 
 # Used as dropdown choices in forms: [("Kisii", "Kisii"), ...]
 COUNTY_CHOICES = [(name, name) for name in sorted(COUNTY_COORDS)]
+
+# Measurement units for products
+UNIT_CHOICES = [
+    ("kg", "Kilogram"), ("g", "Gram"), ("litre", "Litre"), ("piece", "Piece"),
+    ("bag", "Bag"), ("tray", "Tray (eggs)"), ("crate", "Crate"), ("bunch", "Bunch"),
+    ("bottle", "Bottle"), ("tonne", "Tonne"), ("head", "Head (animal)"),
+]

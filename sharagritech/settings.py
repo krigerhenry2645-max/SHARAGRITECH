@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'poultry',
     'aquaculture',
     'beekeeping',
+    'marketplace',
 
 ]
 
