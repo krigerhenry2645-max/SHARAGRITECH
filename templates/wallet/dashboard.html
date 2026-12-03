@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Wallet | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+{% include "includes/breadcrumbs.html" with current_label="Wallet" %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My wallet</h1>
+  <div>{% if user.role == 'FARMER' %}<a class="btn btn-agri btn-sm" href="{% url 'wallet:withdraw' %}">Withdraw</a>{% endif %}
+    {% if dev_tools %}<form class="d-inline" method="post" action="{% url 'wallet:dev_test_credit' %}">{% csrf_token %}
+      <button class="btn btn-warning btn-sm">TEST ONLY: add KES 1,000 credit</button></form>{% endif %}</div>
+</div>
+<div class="alert alert-light border small">Wallet balances are platform credits recorded in the ledger. Only <em>available</em> earnings can be withdrawn. Your pay-bill account reference: <strong>{{ account }}</strong>.</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Available (withdrawable)</div><div class="stat">KES {{ bal.available|floatformat:2 }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Pending earnings</div><div class="stat">KES {{ bal.pending|floatformat:2 }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Deposited credit</div><div class="stat">KES {{ bal.deposit|floatformat:2 }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Withdrawal in progress</div><div class="stat">KES {{ bal.hold|floatformat:2 }}</div></div></div></div>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-auto"><label class="col-form-label">From</label></div><div class="col-auto">{{ form.start }}</div>
+  <div class="col-auto"><label class="col-form-label">to</label></div><div class="col-auto">{{ form.end }}</div>
+  <div class="col-auto"><button class="btn btn-outline-success">Filter</button></div>
+</form>
+
+{% if user.role == 'FARMER' %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Income (period)</div><div class="fs-5 text-success fw-bold">KES {{ total_income|floatformat:2 }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Expenses (period)</div><div class="fs-5 text-danger fw-bold">KES {{ total_expense|floatformat:2 }}</div></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><div class="small text-muted">Net</div><div class="fs-5 fw-bold">KES {{ net|floatformat:2 }}</div></div></div></div>
+</div>
+{% endif %}
+
+<h2 class="h5">Transaction history</h2>
+{% if entries %}
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>Date</th><th>Reference</th><th>Description</th><th>Account</th><th class="text-end">Amount</th></tr></thead><tbody>
+  {% for e in entries %}<tr><td>{{ e.transaction.created_at|date:"d M Y H:i" }}</td><td class="small">{{ e.transaction.reference }}</td>
+    <td>{{ e.transaction.description }}</td><td>{{ e.get_account_display }}</td>
+    <td class="text-end {% if e.direction == 'CR' %}text-success{% else %}text-danger{% endif %}">{% if e.direction == 'CR' %}+{% else %}-{% endif %}{{ e.amount|floatformat:2 }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="text-center py-5 text-muted"><i class="bi bi-receipt fs-1"></i><p>No wallet transactions in this period.</p></div>{% endif %}
+
+{% if withdrawals %}<h2 class="h5 mt-4">Withdrawals</h2>
+<ul class="list-group">{% for w in withdrawals %}<li class="list-group-item d-flex justify-content-between">
+  <span>#{{ w.pk }} &middot; KES {{ w.amount|floatformat:0 }} to {{ w.phone }}</span><span>{{ w.get_status_display }}</span></li>{% endfor %}</ul>{% endif %}
+</div>
+{% endblock %}

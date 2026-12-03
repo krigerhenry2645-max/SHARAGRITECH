@@ -13,6 +13,7 @@
       <ul class="navbar-nav align-items-lg-center">
         {% if user.is_authenticated %}
             {% if user.role != 'ADMIN' %}
+                      <li class="nav-item"><a class="nav-link" href="{% url 'wallet:dashboard' %}">Wallet</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'orders:cart' %}"><i class="bi bi-cart3"></i> Cart{% if cart_count %} <span class="badge bg-warning text-dark">{{ cart_count }}</span>{% endif %}</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'orders:order_list' %}">My orders</a></li>
           {% endif %}

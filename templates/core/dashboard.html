@@ -4,7 +4,17 @@
 <div class="container-xl">
   <h1 class="h3">Hello, {{ user.first_name|default:user.username }}</h1>
   <p class="text-muted">You are signed in as <strong>{{ user.get_role_display }}</strong>.</p>
-    {% if user.role == 'FARMER' %}
+
+  {% if wallet %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Available earnings</div><div class="fs-4 fw-bold text-agri">KES {{ wallet.available|floatformat:2 }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Pending earnings</div><div class="fs-4 fw-bold">KES {{ wallet.pending|floatformat:2 }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="small text-muted">Wallet credit</div><div class="fs-4 fw-bold">KES {{ wallet.deposit|floatformat:2 }}</div></div></div></div>
+    <div class="col-6 col-lg-3"><a class="btn btn-outline-success w-100 h-100 d-flex align-items-center justify-content-center" href="{% url 'wallet:dashboard' %}"><i class="bi bi-wallet2 me-2"></i> Open wallet</a></div>
+  </div>
+  {% endif %}
+
+  {% if user.role == 'FARMER' %}
     <h2 class="h5">My farming modules</h2>
     <div class="row g-3">
       {% for m in modules %}
@@ -18,8 +28,22 @@
       </div>
       {% endfor %}
     </div>
-    <a class="btn btn-outline-success mt-4" href="{% url 'farms:farm_list' %}"><i class="bi bi-geo-alt"></i> My farms</a>
-            <a class="btn btn-outline-success mt-4" href="{% url 'orders:sales_list' %}"><i class="bi bi-truck"></i> Sales orders</a>
-    <a class="btn btn-outline-success mt-4" href="{% url 'marketplace:my_products' %}"><i class="bi bi-shop"></i> My products</a>  {% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-outline-success" href="{% url 'farms:farm_list' %}"><i class="bi bi-geo-alt"></i> My farms</a>
+      <a class="btn btn-outline-success" href="{% url 'marketplace:my_products' %}"><i class="bi bi-shop"></i> My products</a>
+      <a class="btn btn-outline-success" href="{% url 'orders:sales_list' %}"><i class="bi bi-truck"></i> Sales orders</a>
+      <a class="btn btn-outline-success" href="{% url 'wallet:income_list' %}"><i class="bi bi-arrow-down-circle"></i> Income</a>
+      <a class="btn btn-outline-success" href="{% url 'wallet:expense_list' %}"><i class="bi bi-arrow-up-circle"></i> Expenses</a>
+    </div>
+  {% endif %}
+
+  {% if user.role == 'ADMIN' %}
+    <h2 class="h5">Administration</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-success" href="{% url 'wallet:admin_withdrawals' %}"><i class="bi bi-cash-coin"></i> Withdrawals</a>
+      <a class="btn btn-outline-success" href="{% url 'wallet:admin_transactions' %}"><i class="bi bi-journal-text"></i> Ledger</a>
+      <a class="btn btn-outline-success" href="/admin/"><i class="bi bi-gear"></i> Django admin</a>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,3 +1,4 @@
+from wallet.services import balances
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
@@ -109,8 +110,19 @@ def order_detail(request, pk):
     order = get_object_or_404(Order, pk=pk, buyer=request.user)
     sellers = order.seller_orders.select_related("seller", "delivery").prefetch_related("items")
     return render(request, "orders/order_detail.html", {
-        "order": order, "seller_orders": sellers, "dev_tools": settings.DEBUG})
+        "order": order, "seller_orders": sellers, "dev_tools": settings.DEBUG,
+        "deposit": balances(request.user.wallet)["deposit"]})
 
+@role_required(*BUYING_ROLES)
+@require_POST
+def pay_wallet(request, pk):
+    order = get_object_or_404(Order, pk=pk, buyer=request.user)
+    try:
+        services.pay_with_wallet(order, request.user)
+        messages.success(request, "Paid from your wallet credit.")
+    except services.OrderError as exc:
+        messages.error(request, str(exc))
+    return redirect("orders:order_detail", pk=order.pk)
 
 @role_required(*BUYING_ROLES)
 @require_POST
@@ -138,14 +150,13 @@ def confirm_delivery(request, pk):
 @role_required(*BUYING_ROLES)
 @require_POST
 def dev_mark_paid(request, pk):
-    """TEMPORARY: lets you test shipping and delivery before M-Pesa exists. Deleted in Step 12."""
+    """TEMPORARY: simulates an external payment so you can test the wallet. Deleted in Step 12."""
     if not settings.DEBUG:
         raise PermissionDenied
     order = get_object_or_404(Order, pk=pk, buyer=request.user)
-    if services.mark_paid(order):
-        messages.warning(request, "TEST ONLY: order marked as paid without real payment.")
+    if services.settle_order(order, f"DEVPAY-{order.pk}", f"TEST ONLY payment for order #{order.pk}"):
+        messages.warning(request, "TEST ONLY: payment simulated.")
     return redirect("orders:order_detail", pk=order.pk)
-
 
 # ---------------- seller side ----------------
 

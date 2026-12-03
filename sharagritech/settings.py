@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'beekeeping',
     'marketplace',
     'orders',
+    'wallet',
 
 ]
 
@@ -117,3 +118,5 @@ DEFAULT_FROM_EMAIL = 'SHARAGRITECH <noreply@sharagritech.local>'
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'core:dashboard'
 LOGOUT_REDIRECT_URL = 'core:home'
+
+MIN_WITHDRAWAL = 50

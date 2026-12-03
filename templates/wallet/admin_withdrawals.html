@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Withdrawals | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label="Withdrawals" %}
+<h1 class="h3 mb-1">Withdrawal requests</h1>
+<p class="text-muted small">Approving and paying out through M-Pesa (B2C) is added in Step 12. For now you can reject a request, which returns the money to the farmer.</p>
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>#</th><th>Farmer</th><th>Amount</th><th>Phone</th><th>Requested</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for w in withdrawals %}<tr><td>{{ w.pk }}</td><td>{{ w.wallet.user.username }}</td><td>KES {{ w.amount|floatformat:0 }}</td><td>{{ w.phone }}</td>
+    <td>{{ w.requested_at|date:"d M H:i" }}</td><td>{{ w.get_status_display }}</td>
+    <td class="text-end">{% if w.status == 'REQUESTED' %}<form class="d-inline" method="post" action="{% url 'wallet:withdrawal_reject' w.pk %}">{% csrf_token %}
+      <button class="btn btn-sm btn-outline-danger">Reject</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="text-center text-muted">No withdrawal requests.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

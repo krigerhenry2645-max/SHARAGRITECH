@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Ledger | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label="Ledger" %}
+<h1 class="h3 mb-1">Ledger transactions</h1>
+<p class="text-muted small">Entries are immutable. A reversal posts an equal and opposite transaction.</p>
+<div class="table-responsive"><table class="table table-sm align-middle">
+  <thead><tr><th>When</th><th>Reference</th><th>Type</th><th class="text-end">Amount</th><th>Legs</th><th></th></tr></thead><tbody>
+  {% for t in txns %}<tr><td>{{ t.created_at|date:"d M H:i" }}</td><td class="small">{{ t.reference }}</td><td>{{ t.get_kind_display }}</td><td class="text-end">{{ t.amount|floatformat:2 }}</td>
+    <td class="small">{% for e in t.entries.all %}{{ e.direction }} {{ e.account }}{% if e.wallet %} ({{ e.wallet.account_number }}){% endif %} {{ e.amount|floatformat:0 }}<br>{% endfor %}</td>
+    <td>{% if t.kind != 'REVERSAL' and not t.reversed_by %}<form method="post" action="{% url 'wallet:reverse' t.pk %}" onsubmit="return confirm('Reverse {{ t.reference }}?')">{% csrf_token %}
+      <input type="hidden" name="reason" value="Admin reversal"><button class="btn btn-sm btn-outline-danger">Reverse</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted">No transactions yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}
