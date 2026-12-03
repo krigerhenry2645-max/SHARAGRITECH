@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Sales orders | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with current_label="Sales orders" %}
+<h1 class="h3 mb-3">Sales orders</h1>
+{% if sales %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Order</th><th>Date</th><th>Subtotal</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for s in sales %}<tr><td>#{{ s.order_id }}</td><td>{{ s.order.created_at|date:"d M Y" }}</td><td>KES {{ s.subtotal|floatformat:0 }}</td><td>{{ s.get_status_display }}</td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-success" href="{% url 'orders:sales_detail' s.pk %}">Open</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="text-center py-5 text-muted"><i class="bi bi-truck fs-1"></i><p>No sales yet.</p></div>{% endif %}
+{% endblock %}

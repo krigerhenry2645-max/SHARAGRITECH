@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Checkout | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<h1 class="h3 mb-3">Checkout</h1>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "includes/form_fields.html" %}<button class="btn btn-agri">Place order</button></form>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body"><h2 class="h6">Order summary</h2>
+    {% for i in items %}<div class="d-flex justify-content-between small py-1"><span>{{ i.product.name }} &times; {{ i.quantity }}</span><span>KES {{ i.line_total|floatformat:0 }}</span></div>{% endfor %}
+    <hr><div class="d-flex justify-content-between fw-bold"><span>Estimated total</span><span>KES {{ total|floatformat:0 }}</span></div>
+    <p class="small text-muted mt-2 mb-0">Items from several sellers are split into separate seller orders. You pay once.</p>
+  </div></div></div>
+</div></div>
+{% endblock %}

@@ -44,3 +44,14 @@ class ProductForm(StyledFormMixin, forms.ModelForm):
             if f.size > MAX_IMAGE_BYTES:
                 raise forms.ValidationError(f"{f.name} is larger than 2 MB.")
         return files
+
+
+from .models import ProductReview
+
+
+class ReviewForm(StyledFormMixin, forms.ModelForm):
+    rating = forms.IntegerField(min_value=1, max_value=5)
+
+    class Meta:
+        model = ProductReview
+        fields = ["rating", "comment"]

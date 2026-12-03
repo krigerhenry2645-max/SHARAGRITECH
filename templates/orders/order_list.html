@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}My orders | SHARAGRITECH{% endblock %}
+{% block content %}
+<div class="container-xl">
+<h1 class="h3 mb-3">My orders</h1>
+{% if orders %}
+<div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for o in orders %}<tr><td>#{{ o.pk }}</td><td>{{ o.created_at|date:"d M Y H:i" }}</td><td>KES {{ o.total|floatformat:0 }}</td>
+    <td><span class="badge bg-{% if o.status == 'COMPLETED' or o.status == 'PAID' %}success{% elif o.status == 'CANCELLED' %}secondary{% else %}warning text-dark{% endif %}">{{ o.get_status_display }}</span></td>
+    <td class="text-end"><a class="btn btn-sm btn-outline-success" href="{% url 'orders:order_detail' o.pk %}">View</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="text-center py-5 text-muted"><i class="bi bi-bag fs-1"></i><p>No orders yet.</p></div>{% endif %}
+</div>
+{% endblock %}

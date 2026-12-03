@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Sale #{{ so.pk }} | SHARAGRITECH{% endblock %}
+{% block content %}
+{% include "includes/breadcrumbs.html" with parent_label="Sales orders" parent_url="/orders/sales/" current_label="Order" %}
+<h1 class="h3">Order #{{ so.order_id }} &mdash; {{ so.get_status_display }}</h1>
+<p class="text-muted">Buyer: {{ so.order.buyer.get_full_name|default:so.order.buyer.username }} &middot; {{ so.order.phone }}<br>
+  Deliver to: {{ so.order.delivery_address }}, {{ so.order.county }}</p>
+<table class="table" style="max-width:600px"><tbody>
+  {% for i in items %}<tr><td>{{ i.product_name }}</td><td>{{ i.quantity|floatformat:"-2" }} {{ i.unit }}</td><td class="text-end">KES {{ i.line_total|floatformat:0 }}</td></tr>{% endfor %}
+  <tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">KES {{ so.subtotal|floatformat:0 }}</td></tr></tbody></table>
+{% if so.status == 'PROCESSING' %}
+<form method="post" class="col-lg-5">{% csrf_token %}<label class="form-label">Delivery note (optional)</label>
+  <input class="form-control mb-2" name="note" placeholder="e.g. Sent via Kisii-Nairobi matatu"><button class="btn btn-agri">Mark as shipped</button></form>
+{% elif so.status == 'SHIPPED' %}<p class="text-muted">Waiting for the buyer to confirm delivery.</p>
+{% elif so.status == 'PENDING_PAYMENT' %}<p class="text-muted">Waiting for the buyer to pay.</p>{% endif %}
+{% endblock %}

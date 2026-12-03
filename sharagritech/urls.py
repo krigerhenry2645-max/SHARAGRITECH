@@ -14,6 +14,7 @@ urlpatterns = [
     path("aquaculture/", include("aquaculture.urls")),
     path("beekeeping/", include("beekeeping.urls")),
     path("marketplace/", include("marketplace.urls")),
+    path("orders/", include("orders.urls")),
 ]
 
 if settings.DEBUG:

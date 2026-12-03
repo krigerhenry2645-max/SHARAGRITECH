@@ -1,3 +1,4 @@
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
@@ -8,9 +9,10 @@ from django.views.decorators.http import require_POST
 from core.constants import COUNTY_CHOICES
 from core.permissions import role_required
 
-from .forms import ProductForm
-from .models import Category, Product, ProductImage
+from orders.models import OrderItem
 
+from .forms import ProductForm, ReviewForm
+from .models import Category, Product, ProductImage, ProductReview
 SELLER_ROLES = ("FARMER", "ADMIN")
 
 
@@ -44,12 +46,23 @@ def product_detail(request, pk):
     product = get_object_or_404(Product.objects.select_related("category", "seller"), pk=pk)
     if product.status == Product.Status.HIDDEN and product.seller_id != getattr(request.user, "id", None):
         raise PermissionDenied
+
+    # Only buyers whose delivery was confirmed may review (and never the seller).
+    can_review = (request.user.is_authenticated and product.seller_id != request.user.id
+                  and OrderItem.objects.filter(order__buyer=request.user, product=product,
+                                               seller_order__status="DELIVERED").exists())
+    form = ReviewForm(request.POST or None) if can_review else None
+    if form and request.method == "POST" and form.is_valid():
+        ProductReview.objects.update_or_create(product=product, user=request.user, defaults=form.cleaned_data)
+        messages.success(request, "Thanks for your review!")
+        return redirect("marketplace:product_detail", pk=pk)
+
     return render(request, "marketplace/product_detail.html", {
         "product": product,
         "reviews": product.reviews.select_related("user"),
         "avg_rating": product.reviews.aggregate(a=Avg("rating"))["a"],
+        "review_form": form,
     })
-
 
 def _save_images(product, files):
     for f in files:

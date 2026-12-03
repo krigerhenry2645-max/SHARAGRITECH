@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'aquaculture',
     'beekeeping',
     'marketplace',
+    'orders',
 
 ]
 
@@ -57,6 +58,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'django.contrib.messages.context_processors.messages',
+                'core.context_processors.site_context',
             ],
         },
     },
