@@ -10,9 +10,21 @@ from django.contrib.messages import constants as message_constants
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # --- Secrets and environment: values come from the .env file ---
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-dev-key-change-me')
 DEBUG = config('DEBUG', default=True, cast=bool)
+
+SECRET_KEY = config(
+    'SECRET_KEY',
+    default='django-insecure-dev-key-change-me' if DEBUG else None
+)
+
+if not SECRET_KEY:
+    raise ValueError("SECRET_KEY must be configured in production.")
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS',
+    default='',
+    cast=Csv()
+)
 
 # --- Applications (we add our own apps here, one at a time) ---
 INSTALLED_APPS = [
@@ -39,6 +51,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -136,3 +150,24 @@ MPESA_CALLBACK_SECRET = config('MPESA_CALLBACK_SECRET', default='change-this-cal
 MPESA_B2C_SHORTCODE = config('MPESA_B2C_SHORTCODE', default='600978')
 MPESA_INITIATOR_NAME = config('MPESA_INITIATOR_NAME', default='testapi')
 MPESA_SECURITY_CREDENTIAL = config('MPESA_SECURITY_CREDENTIAL', default='')
+
+
+
+
+
+if not DEBUG:
+
+    SECURE_SSL_REDIRECT = True
+
+    SESSION_COOKIE_SECURE = True
+
+    CSRF_COOKIE_SECURE = True
+
+    SECURE_PROXY_SSL_HEADER = (
+        'HTTP_X_FORWARDED_PROTO',
+        'https'
+    )
+
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+
+    X_FRAME_OPTIONS = 'DENY'
