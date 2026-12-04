@@ -35,6 +35,6 @@ def register(request, kind):
         with transaction.atomic():  # user + profile + activities are saved together or not at all
             user = form.save()
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-        messages.success(request, f"Welcome to SHARAGRITECH, {user.first_name or user.username}!")
+       # messages.success(request, f"Welcome to SHARAGRITECH, {user.first_name or user.username}!")
         return redirect("core:dashboard")
     return render(request, "accounts/register.html", {"form": form, "label": label})
