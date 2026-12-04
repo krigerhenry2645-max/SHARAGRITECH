@@ -45,7 +45,7 @@ INSTALLED_APPS = [
     'beekeeping',
     'marketplace',
     'orders',
-    'wallet',
+    'wallet.apps.WalletConfig',
     'payments',
 
 ]
