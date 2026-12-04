@@ -1,14 +1,93 @@
-{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+
 {% for field in form.visible_fields %}
 <div class="mb-3">
+
   {% if field.widget_type == 'checkbox' %}
-    <div class="form-check">{{ field }} <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+
+    <div class="form-check">
+      {{ field }}
+      <label class="form-check-label" for="{{ field.id_for_label }}">
+        {{ field.label }}
+      </label>
+    </div>
+
   {% else %}
-    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
-    <div class="{% if field.widget_type == 'checkbox_select_multiple' %}checkbox-list{% endif %}">{{ field }}</div>
+
+    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+      {{ field.label }}
+      {% if field.field.required %}
+        <span class="text-danger">*</span>
+      {% endif %}
+    </label>
+
+    {% if field.widget_type == 'password' %}
+
+      <div class="input-group">
+        {{ field }}
+
+        <button
+          class="btn btn-outline-secondary password-toggle"
+          type="button"
+          aria-label="Show password"
+          aria-controls="{{ field.id_for_label }}"
+          aria-pressed="false">
+          <span aria-hidden="true">👁</span>
+        </button>
+      </div>
+
+    {% else %}
+
+      <div class="{% if field.widget_type == 'checkbox_select_multiple' %}checkbox-list{% endif %}">
+        {{ field }}
+      </div>
+
+    {% endif %}
+
   {% endif %}
-  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-  {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+
+  {% if field.help_text %}
+    <div class="form-text">{{ field.help_text }}</div>
+  {% endif %}
+
+  {% for e in field.errors %}
+    <div class="text-danger small">{{ e }}</div>
+  {% endfor %}
+
 </div>
 {% endfor %}
-{% for h in form.hidden_fields %}{{ h }}{% endfor %}
+
+{% for h in form.hidden_fields %}
+  {{ h }}
+{% endfor %}
+
+<script>
+document.querySelectorAll('.password-toggle').forEach(function(button) {
+
+    button.addEventListener('click', function() {
+
+        const inputId = this.getAttribute('aria-controls');
+        const passwordInput = document.getElementById(inputId);
+
+        if (!passwordInput) return;
+
+        const isPassword = passwordInput.type === 'password';
+
+        passwordInput.type = isPassword ? 'text' : 'password';
+
+        this.innerHTML = isPassword ? '🙈' : '👁';
+
+        this.setAttribute(
+            'aria-label',
+            isPassword ? 'Hide password' : 'Show password'
+        );
+
+        this.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+
+    });
+
+});
+</script>
