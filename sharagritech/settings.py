@@ -34,9 +34,11 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',
     'django.contrib.staticfiles',
     'accounts',
     'core',
+    'cloudinary',
     'farms',
     'crops',
     'livestock',
@@ -45,7 +47,7 @@ INSTALLED_APPS = [
     'beekeeping',
     'marketplace',
     'orders',
-    'wallet.apps.WalletConfig',
+    'wallet',
     'payments',
 
 ]
@@ -190,4 +192,9 @@ LOGGING = {
             "propagate": False,
         },
     },
+}
+
+STORAGES = {
+    "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
