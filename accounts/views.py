@@ -32,9 +32,8 @@ def register(request, kind):
     form_class, label, _ = REGISTRATION[kind]
     form = form_class(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():  # user + profile + activities are saved together or not at all
+        with transaction.atomic():
             user = form.save()
-        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-       # messages.success(request, f"Welcome to SHARAGRITECH, {user.first_name or user.username}!")
-        return redirect("core:dashboard")
+        messages.success(request, "Account created. Please log in.")
+        return redirect("accounts:login")
     return render(request, "accounts/register.html", {"form": form, "label": label})
