@@ -47,12 +47,15 @@ INSTALLED_APPS = [
     'orders',
     'wallet',
     'payments',
+    'rest_framework',
+    'corsheaders',
 
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
 
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -140,7 +143,6 @@ LOGOUT_REDIRECT_URL = 'core:home'
 
 MIN_WITHDRAWAL = 50
 
-# --- M-Pesa Daraja ---
 MPESA_ENV = config('MPESA_ENV', default='sandbox')   # sandbox or production
 # Simulation lets you test the whole payment flow without Safaricom or a public URL.
 # It is forced OFF when DEBUG is False, so it can never run in production.
@@ -196,3 +198,8 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+CORS_ALLOWED_ORIGINS = config(
+    'CORS_ALLOWED_ORIGINS',
+    default='http://localhost:5173',
+    cast=Csv()
+)
