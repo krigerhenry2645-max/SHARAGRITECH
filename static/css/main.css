@@ -13,3 +13,55 @@ body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; ba
 .module-card:hover { transform:translateY(-2px); }
 .product-img { height:170px; object-fit:cover; width:100%; background:var(--agri-light); }
 .img-placeholder { height:170px; display:flex; align-items:center; justify-content:center; background:var(--agri-light); color:var(--agri-green); font-size:2.5rem; }
+
+ .hero-bg {
+  background-image:
+    linear-gradient(90deg, rgba(20, 83, 45, 0.92) 0%, rgba(20, 83, 45, 0.6) 45%, rgba(20, 83, 45, 0) 80%),
+    url("../img/farmers.png");
+  background-size: cover;
+  background-position: right 20%;
+  background-repeat: no-repeat;
+  border-radius: 1rem;
+  color: #fff;
+  min-height: 450px;
+  display: flex;
+  align-items: center;
+}
+
+ /* Dashboard banner (uses the .hero-bg you already moved) */
+.hero-bg.hero-sm { min-height: 170px; }
+
+/* Stat cards */
+.stat-card {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, .1); }
+.stat-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+}
+.stat-icon.green  { background: #dcfce7; color: #166534; }
+.stat-icon.amber  { background: #fef3c7; color: #b45309; }
+.stat-icon.blue   { background: #dbeafe; color: #1d4ed8; }
+
+/* Module cards */
+.module-card {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.module-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(20, 83, 45, .18); }
+
+/* Quick action tiles */
+.action-tile {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .85rem 1rem; border-radius: .85rem;
+  background: #f0fdf4; color: #14532d; text-decoration: none; font-weight: 500;
+  border: 1px solid #dcfce7;
+}
+.action-tile:hover { background: #dcfce7; color: #14532d; }
